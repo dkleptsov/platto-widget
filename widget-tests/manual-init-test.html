@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ручная инициализация</title>
+    <style>
+        body { 
+            margin: 0; 
+            padding: 20px; 
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="info">
+        <h1>Ручная инициализация виджета</h1>
+        <p>Этот тест загружает виджет без автоинициализации.</p>
+        
+        <button class="button" onclick="loadWidget()">1. Загрузить CSS и JS</button>
+        <div id="load-status"></div>
+        
+        <button class="button" onclick="initWidget()" disabled id="init-btn">2. Инициализировать виджет</button>
+        <div id="init-status"></div>
+        
+        <button class="button" onclick="checkWidget()" disabled id="check-btn">3. Проверить виджет</button>
+        <div id="check-status"></div>
+    </div>
+
+    <script>
+        let cssLoaded = false;
+        let jsLoaded = false;
+
+        function updateStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = `status ${type}`;
+        }
+
+        function loadWidget() {
+            updateStatus('load-status', 'Загружаем файлы...', 'info');
+            
+            // Загружаем CSS
+            const css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.href = 'http://localhost:3000/widget.css';
+            css.onload = () => {
+                cssLoaded = true;
+                console.log('✅ CSS загружен');
+                checkLoadComplete();
+            };
+            css.onerror = () => {
+                updateStatus('load-status', '❌ Ошибка загрузки CSS', 'error');
+            };
+            document.head.appendChild(css);
+
+            // Загружаем JS (без data-api-url для предотвращения автоинициализации)
+            const js = document.createElement('script');
+            js.src = 'http://localhost:3000/widget.js';
+            js.onload = () => {
+                jsLoaded = true;
+                console.log('✅ JS загружен');
+                checkLoadComplete();
+            };
+            js.onerror = () => {
+                updateStatus('load-status', '❌ Ошибка загрузки JS', 'error');
+            };
+            document.head.appendChild(js);
+        }
+
+        function checkLoadComplete() {
+            if (cssLoaded && jsLoaded) {
+                updateStatus('load-status', '✅ Файлы загружены успешно', 'success');
+                document.getElementById('init-btn').disabled = false;
+            }
+        }
+
+        function initWidget() {
+            updateStatus('init-status', 'Инициализируем виджет...', 'info');
+            
+            if (window.initChatWidget) {
+                try {
+                    window.initChatWidget({
+                        apiUrl: 'http://localhost:3000',
+                        containerId: 'chat-widget-root'
+                    });
+                    updateStatus('init-status', '✅ Виджет инициализирован', 'success');
+                    document.getElementById('check-btn').disabled = false;
+                } catch (error) {
+                    updateStatus('init-status', `❌ Ошибка инициализации: ${error.message}`, 'error');
+                }
+            } else {
+                updateStatus('init-status', '❌ Функция initChatWidget не найдена', 'error');
+            }
+        }
+
+        function checkWidget() {
+            updateStatus('check-status', 'Проверяем виджет...', 'info');
+            
+            const container = document.getElementById('chat-widget-root');
+            if (!container) {
+                updateStatus('check-status', '❌ Контейнер виджета не найден', 'error');
+                return;
+            }
+            
+            console.log('Контейнер найден:', container);
+            console.log('Содержимое контейнера:', container.innerHTML);
+            
+            setTimeout(() => {
+                const button = document.querySelector('[data-testid="button-chat-open"]');
+                if (button) {
+                    updateStatus('check-status', '✅ Кнопка виджета найдена!', 'success');
+                    console.log('Кнопка найдена:', button);
+                    
+                    const rect = button.getBoundingClientRect();
+                    console.log('Позиция кнопки:', rect);
+                    
+                    const styles = window.getComputedStyle(button);
+                    console.log('Стили кнопки:', {
+                        display: styles.display,
+                        visibility: styles.visibility,
+                        opacity: styles.opacity,
+                        position: styles.position,
+                        zIndex: styles.zIndex
+                    });
+                } else {
+                    updateStatus('check-status', '❌ Кнопка виджета не найдена', 'error');
+                    console.log('Все элементы с data-testid:', document.querySelectorAll('[data-testid]'));
+                }
+            }, 1000);
+        }
+
+        // Логирование ошибок
+        window.addEventListener('error', (e) => {
+            console.error('Ошибка:', e.error);
+        });
+    </script>
+</body>
+</html>

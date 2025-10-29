@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Простой тест виджета</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .content {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .instruction {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .arrow {
+            position: fixed;
+            bottom: 100px;
+            right: 100px;
+            font-size: 48px;
+            animation: bounce 2s infinite;
+            z-index: 1000;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>🎯 Простой тест виджета</h1>
+        <p>Эта страница тестирует встраиваемый чат-виджет.</p>
+        
+        <div class="instruction">
+            <h3>👀 Что искать:</h3>
+            <p>В правом нижнем углу должна появиться <strong>круглая синяя кнопка</strong> с иконкой сообщения.</p>
+        </div>
+        
+        <div class="instruction">
+            <h3>🖱️ Что делать:</h3>
+            <ol style="text-align: left;">
+                <li>Найдите кнопку в правом нижнем углу</li>
+                <li>Кликните на неё</li>
+                <li>Должно открыться окно чата</li>
+                <li>Попробуйте ввести сообщение</li>
+            </ol>
+        </div>
+        
+        <p><strong>Откройте консоль браузера (F12)</strong> для просмотра отладочной информации.</p>
+    </div>
+    
+    <div class="arrow">👇</div>
+
+    <!-- Встраивание виджета -->
+    <link rel="stylesheet" href="http://localhost:3000/widget.css">
+    <script src="http://localhost:3000/widget.js" data-api-url="http://localhost:3000"></script>
+
+    <script>
+        // Дополнительная проверка через 3 секунды
+        setTimeout(() => {
+            const button = document.querySelector('[data-testid="button-chat-open"]');
+            if (button) {
+                console.log('✅ Кнопка найдена!', button);
+                
+                // Убираем стрелку
+                const arrow = document.querySelector('.arrow');
+                if (arrow) arrow.style.display = 'none';
+                
+                // Добавляем уведомление
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #4caf50;
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    font-weight: bold;
+                    z-index: 1000000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                `;
+                notification.textContent = '✅ Виджет загружен успешно!';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            } else {
+                console.error('❌ Кнопка не найдена');
+                
+                // Добавляем уведомление об ошибке
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #f44336;
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    font-weight: bold;
+                    z-index: 1000000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                `;
+                notification.textContent = '❌ Виджет не загрузился';
+                document.body.appendChild(notification);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

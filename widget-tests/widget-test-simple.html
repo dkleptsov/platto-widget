@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест виджета - Простая версия</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>🚀 Тест встраиваемого чат-виджета</h1>
+        
+        <div class="info-box">
+            <h3>📋 Что тестируем:</h3>
+            <ul>
+                <li>Загрузка CSS стилей виджета <span id="css-status" class="status">⏳ Проверяем...</span></li>
+                <li>Загрузка JavaScript виджета <span id="js-status" class="status">⏳ Проверяем...</span></li>
+                <li>Инициализация виджета <span id="init-status" class="status">⏳ Проверяем...</span></li>
+                <li>Отображение кнопки чата <span id="button-status" class="status">⏳ Проверяем...</span></li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h3>🎯 Ожидаемый результат:</h3>
+            <p>В правом нижнем углу должна появиться круглая кнопка чата. При клике на неё откроется окно чата.</p>
+            <p><strong>Примечание:</strong> Для полного функционирования нужен действующий API ключ OpenAI.</p>
+        </div>
+
+        <div class="info-box">
+            <h3>🔧 Технические детали:</h3>
+            <p><strong>Сервер:</strong> http://localhost:3000</p>
+            <p><strong>CSS:</strong> <a href="http://localhost:3000/widget.css" target="_blank">widget.css</a></p>
+            <p><strong>JS:</strong> <a href="http://localhost:3000/widget.js" target="_blank">widget.js</a></p>
+        </div>
+    </div>
+
+    <!-- Стили виджета -->
+    <link rel="stylesheet" href="http://localhost:3000/widget.css" onload="updateStatus('css-status', true)" onerror="updateStatus('css-status', false)">
+    
+    <!-- Скрипт виджета с автоматической инициализацией -->
+    <script 
+        src="http://localhost:3000/widget.js" 
+        data-api-url="http://localhost:3000"
+        onload="updateStatus('js-status', true)" 
+        onerror="updateStatus('js-status', false)"
+    ></script>
+
+    <script>
+        function updateStatus(elementId, success) {
+            const element = document.getElementById(elementId);
+            if (success) {
+                element.textContent = '✅ Успешно';
+                element.className = 'status success';
+            } else {
+                element.textContent = '❌ Ошибка';
+                element.className = 'status error';
+            }
+        }
+
+        // Проверяем инициализацию виджета
+        setTimeout(() => {
+            if (window.initChatWidget) {
+                updateStatus('init-status', true);
+                
+                // Проверяем наличие кнопки чата
+                setTimeout(() => {
+                    const chatButton = document.querySelector('[data-testid="button-chat-open"]');
+                    updateStatus('button-status', !!chatButton);
+                }, 1000);
+            } else {
+                updateStatus('init-status', false);
+                updateStatus('button-status', false);
+            }
+        }, 2000);
+
+        // Логируем ошибки
+        window.addEventListener('error', (e) => {
+            console.error('Ошибка на странице:', e.error);
+        });
+    </script>
+</body>
+</html>

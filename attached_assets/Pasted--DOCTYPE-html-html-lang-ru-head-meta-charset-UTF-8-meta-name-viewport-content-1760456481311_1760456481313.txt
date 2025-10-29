@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестирование виджета Platto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .widget-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .widget-container {
+            min-height: 400px;
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        
+        .code-block pre {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+        }
+        
+        .code-block code {
+            font-family: 'Courier New', monospace;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #2d3748;
+        }
+        
+        .instructions {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .instructions h3 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .widget-placeholder {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Тестирование виджета Platto</h1>
+            <p class="subtitle">Эта страница предназначена для тестирования и демонстрации работы виджета Platto. Используйте кнопки ниже для загрузки виджета и проверки его функциональности.</p>
+        </header>
+        
+        <div class="content">
+            <div class="left-column">
+                <section class="widget-section">
+                    <h2>Виджет Platto</h2>
+                    <p>Виджет будет загружен и отображен в контейнере ниже после нажатия кнопки "Загрузить виджет".</p>
+                    
+                    <div class="widget-container" id="widget-container">
+                        <div class="widget-placeholder">
+                            Виджет еще не загружен. Нажмите кнопку "Загрузить виджет" для его инициализации.
+                        </div>
+                    </div>
+                    
+                    <div class="test-buttons">
+                        <button id="load-widget" class="btn btn-primary">Загрузить виджет</button>
+                        <button id="reload-widget" class="btn btn-secondary" disabled>Перезагрузить виджет</button>
+                        <button id="remove-widget" class="btn btn-secondary" disabled>Удалить виджет</button>
+                    </div>
+                    
+                    <div id="status-message"></div>
+                </section>
+                
+                <section class="widget-section">
+                    <h2>Инструкция по использованию</h2>
+                    <div class="instructions">
+                        <h3>Как добавить виджет на свой сайт</h3>
+                        <ul>
+                            <li>Добавьте CSS-файл виджета в раздел <code>&lt;head&gt;</code> вашей страницы</li>
+                            <li>Добавьте JavaScript-файл виджета перед закрывающим тегом <code>&lt;/body&gt;</code></li>
+                            <li>Убедитесь, что атрибут <code>data-api-url</code> указывает на правильный URL API</li>
+                            <li>Виджет автоматически инициализируется после загрузки страницы</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+            
+            <div class="right-column">
+                <section class="widget-section">
+                    <h2>Код для вставки</h2>
+                    <p>Скопируйте и вставьте этот код на вашу страницу для подключения виджета Platto:</p>
+                    
+                    <div class="code-block">
+                        <button class="copy-btn" id="copy-code">Копировать</button>
+                        <pre><code>&lt;!-- Стили виджета --&gt;
+&lt;link rel="stylesheet" href="https://platto-widget.replit.app/widget.css"&gt;
+
+&lt;!-- Скрипт виджета с автоматической инициализацией --&gt;
+&lt;script 
+  src="https://platto-widget.replit.app/widget.js" 
+  data-api-url="https://platto-widget.replit.app"
+&gt;&lt;/script&gt;</code></pre>
+                    </div>
+                    
+                    <div class="instructions">
+                        <h3>Примечания</h3>
+                        <ul>
+                            <li>Виджет использует атрибут <code>data-api-url</code> для определения API-эндпоинта</li>
+                            <li>Скрипт автоматически инициализирует виджет после загрузки</li>
+                            <li>Для кастомизации виджета могут потребоваться дополнительные параметры</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <section class="widget-section">
+                    <h2>Тестирование функциональности</h2>
+                    <p>Проверьте работу виджета с помощью следующих действий:</p>
+                    
+                    <div class="test-buttons">
+                        <button id="test-api" class="btn btn-success">Проверить API</button>
+                        <button id="test-styles" class="btn btn-success">Проверить стили</button>
+                        <button id="test-widget-js" class="btn btn-success">Проверить JS виджета</button>
+                    </div>
+                    
+                    <div id="test-results"></div>
+                </section>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Страница для тестирования виджета Platto &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const widgetContainer = document.getElementById('widget-container');
+            const loadWidgetBtn = document.getElementById('load-widget');
+            const reloadWidgetBtn = document.getElementById('reload-widget');
+            const removeWidgetBtn = document.getElementById('remove-widget');
+            const copyCodeBtn = document.getElementById('copy-code');
+            const testApiBtn = document.getElementById('test-api');
+            const testStylesBtn = document.getElementById('test-styles');
+            const testWidgetJsBtn = document.getElementById('test-widget-js');
+            const statusMessage = document.getElementById('status-message');
+            const testResults = document.getElementById('test-results');
+            
+            let widgetLoaded = false;
+            
+            // Функция для загрузки виджета
+            function loadWidget() {
+                // Очищаем контейнер
+                widgetContainer.innerHTML = '';
+                statusMessage.innerHTML = '';
+                
+                // Показываем статус загрузки
+                statusMessage.innerHTML = '<div class="status"><span class="loading"></span>Загрузка виджета...</div>';
+                
+                // Создаем элементы для виджета
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = 'https://platto-widget.replit.app/widget.css';
+                
+                const script = document.createElement('script');
+                script.src = 'https://platto-widget.replit.app/widget.js';
+                script.setAttribute('data-api-url', 'https://platto-widget.replit.app');
+                
+                // Добавляем элементы в head и body
+                document.head.appendChild(link);
+                document.body.appendChild(script);
+                
+                // Обновляем состояние кнопок
+                widgetLoaded = true;
+                loadWidgetBtn.disabled = true;
+                reloadWidgetBtn.disabled = false;
+                removeWidgetBtn.disabled = false;
+                
+                // Ждем загрузки скрипта
+                script.onload = function() {
+                    statusMessage.innerHTML = '<div class="status status-success">Виджет успешно загружен!</div>';
+                    
+                    // Проверяем, инициализировался ли виджет
+                    setTimeout(() => {
+                        const widgetElements = document.querySelectorAll('[class*="platto"], [id*="platto"]');
+                        if (widgetElements.length > 0) {
+                            statusMessage.innerHTML += '<div class="status status-success">Виджет инициализирован и отображается на странице.</div>';
+                        } else {
+                            statusMessage.innerHTML += '<div class="status status-error">Виджет загружен, но не отображается. Возможно, требуется дополнительная настройка.</div>';
+                        }
+                    }, 1000);
+                };
+                
+                script.onerror = function() {
+                    statusMessage.innerHTML = '<div class="status status-error">Ошибка загрузки виджета. Проверьте URL или подключение к интернету.</div>';
+                    widgetLoaded = false;
+                    loadWidgetBtn.disabled = false;
+                    reloadWidgetBtn.disabled = true;
+                    removeWidgetBtn.disabled = true;
+                };
+            }
+            
+            // Функция для удаления виджета
+            function removeWidget() {
+                // Удаляем добавленные стили и скрипты
+                const widgetStyles = document.querySelector('link[href="https://platto-widget.replit.app/widget.css"]');
+                const widgetScript = document.querySelector('script[src="https://platto-widget.replit.app/widget.js"]');
+                
+                if (widgetStyles) widgetStyles.remove();
+                if (widgetScript) widgetScript.remove();
+                
+                // Удаляем созданные виджетом элементы
+                const widgetElements = document.querySelectorAll('[class*="platto"], [id*="platto"]');
+                widgetElements.forEach(el => el.remove());
+                
+                // Очищаем контейнер
+                widgetContainer.innerHTML = '<div class="widget-placeholder">Виджет удален. Нажмите кнопку "Загрузить виджет" для его инициализации.</div>';
+                
+                // Обновляем состояние кнопок
+                widgetLoaded = false;
+                loadWidgetBtn.disabled = false;
+                reloadWidgetBtn.disabled = true;
+                removeWidgetBtn.disabled = true;
+                
+                statusMessage.innerHTML = '<div class="status status-success">Виджет успешно удален.</div>';
+            }
+            
+            // Функция для копирования кода
+            function copyCode() {
+                const code = document.querySelector('.code-block code').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    const originalText = copyCodeBtn.textContent;
+                    copyCodeBtn.textContent = 'Скопировано!';
+                    setTimeout(() => {
+                        copyCodeBtn.textContent = originalText;
+                    }, 2000);
+                });
+            }
+            
+            // Функция для тестирования API
+            function testApi() {
+                testResults.innerHTML = '<div class="status"><span class="loading"></span>Проверка доступности API...</div>';
+                
+                // Простая проверка доступности домена
+                fetch('https://platto-widget.replit.app/', {
+                    method: 'HEAD',
+                    mode: 'no-cors'
+                })
+                .then(() => {
+                    testResults.innerHTML = '<div class="status status-success">API доступен (домен отвечает)</div>';
+                })
+                .catch(error => {
+                    // Пробуем другой метод проверки
+                    fetch('https://platto-widget.replit.app/widget.js')
+                        .then(response => {
+                            if (response.ok) {
+                                testResults.innerHTML = '<div class="status status-success">API доступен (ресурсы загружаются)</div>';
+                            } else {
+                                throw new Error('API недоступен');
+                            }
+                        })
+                        .catch(err => {
+                            testResults.innerHTML = '<div class="status status-error">Ошибка при проверке API: ' + err.message + '</div>';
+                        });
+                });
+            }
+            
+            // Функция для тестирования стилей
+            function testStyles() {
+                testResults.innerHTML = '<div class="status"><span class="loading"></span>Проверка стилей...</div>';
+                
+                fetch('https://platto-widget.replit.app/widget.css')
+                    .then(response => {
+                        if (response.ok) {
+                            testResults.innerHTML = '<div class="status status-success">Стили загружаются корректно.</div>';
+                        } else {
+                            throw new Error('Стили недоступны');
+                        }
+                    })
+                    .catch(error => {
+                        testResults.innerHTML = '<div class="status status-error">Ошибка при проверке стилей: ' + error.message + '</div>';
+                    });
+            }
+            
+            // Функция для тестирования JS виджета
+            function testWidgetJs() {
+                testResults.innerHTML = '<div class="status"><span class="loading"></span>Проверка JS виджета...</div>';
+                
+                fetch('https://platto-widget.replit.app/widget.js')
+                    .then(response => {
+                        if (response.ok) {
+                            testResults.innerHTML = '<div class="status status-success">JavaScript виджета загружается корректно.</div>';
+                        } else {
+                            throw new Error('JS виджета недоступен');
+                        }
+                    })
+                    .catch(error => {
+                        testResults.innerHTML = '<div class="status status-error">Ошибка при проверке JS виджета: ' + error.message + '</div>';
+                    });
+            }
+            
+            // Назначаем обработчики событий
+            loadWidgetBtn.addEventListener('click', loadWidget);
+            reloadWidgetBtn.addEventListener('click', loadWidget);
+            removeWidgetBtn.addEventListener('click', removeWidget);
+            copyCodeBtn.addEventListener('click', copyCode);
+            testApiBtn.addEventListener('click', testApi);
+            testStylesBtn.addEventListener('click', testStyles);
+            testWidgetJsBtn.addEventListener('click', testWidgetJs);
+        });
+    </script>
+</body>
+</html>

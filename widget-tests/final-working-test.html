@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Финальный рабочий тест</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .status-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .instruction {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .arrow {
+            position: fixed;
+            bottom: 80px;
+            right: 80px;
+            font-size: 48px;
+            animation: bounce 2s infinite;
+            z-index: 1000000;
+            pointer-events: none;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Финальный тест виджета</h1>
+        
+        <div class="instruction">
+            <h3>🚀 Что происходит:</h3>
+            <p>Эта страница загружает встраиваемый чат-виджет с отладочной информацией и инлайн-стилями для максимальной совместимости.</p>
+        </div>
+
+        <div class="status-grid">
+            <div id="css-status" class="status-card status-pending">
+                📄 CSS<br>⏳ Загружается...
+            </div>
+            <div id="js-status" class="status-card status-pending">
+                📜 JavaScript<br>⏳ Загружается...
+            </div>
+            <div id="init-status" class="status-card status-pending">
+                🔧 Инициализация<br>⏳ Ожидание...
+            </div>
+            <div id="button-status" class="status-card status-pending">
+                🔘 Кнопка<br>⏳ Поиск...
+            </div>
+        </div>
+
+        <div class="instruction">
+            <h3>👀 Что искать:</h3>
+            <p><strong>Синяя круглая кнопка</strong> должна появиться в правом нижнем углу экрана.</p>
+            <p>Кнопка имеет инлайн-стили и максимальный z-index для гарантированного отображения.</p>
+        </div>
+
+        <div class="instruction">
+            <h3>🔍 Отладка:</h3>
+            <p>Откройте консоль браузера (F12) для просмотра подробных логов инициализации.</p>
+        </div>
+    </div>
+
+    <div class="arrow" id="arrow">👇</div>
+
+    <script>
+        function updateStatus(elementId, text, type) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.innerHTML = text;
+                element.className = `status-card status-${type}`;
+            }
+        }
+    </script>
+
+    <!-- Встраивание виджета -->
+    <link rel="stylesheet" href="http://localhost:3000/widget.css" 
+          onload="updateStatus('css-status', '✅ CSS загружен', 'success')" 
+          onerror="updateStatus('css-status', '❌ Ошибка CSS', 'error')">
+    
+    <script src="http://localhost:3000/widget.js" 
+            data-api-url="http://localhost:3000"
+            onload="updateStatus('js-status', '✅ JS загружен', 'success')" 
+            onerror="updateStatus('js-status', '❌ Ошибка JS', 'error')"></script>
+
+    <script>
+
+        // Проверяем инициализацию
+        let checkCount = 0;
+        const maxChecks = 20;
+
+        function checkInitialization() {
+            checkCount++;
+            
+            if (window.initChatWidget) {
+                updateStatus('init-status', '✅ Функция найдена', 'success');
+                
+                // Ждем появления кнопки
+                setTimeout(checkButton, 500);
+            } else if (checkCount < maxChecks) {
+                setTimeout(checkInitialization, 500);
+            } else {
+                updateStatus('init-status', '❌ Функция не найдена', 'error');
+            }
+        }
+
+        function checkButton() {
+            const button = document.querySelector('[data-testid="button-chat-open"]');
+            
+            if (button) {
+                updateStatus('button-status', '✅ Кнопка найдена!', 'success');
+                
+                // Убираем стрелку
+                const arrow = document.getElementById('arrow');
+                if (arrow) arrow.style.display = 'none';
+                
+                // Логируем информацию о кнопке
+                console.log('🎉 Кнопка виджета найдена!', button);
+                
+                const rect = button.getBoundingClientRect();
+                console.log('📍 Позиция кнопки:', {
+                    x: rect.x,
+                    y: rect.y,
+                    width: rect.width,
+                    height: rect.height,
+                    visible: rect.width > 0 && rect.height > 0
+                });
+                
+                const styles = window.getComputedStyle(button);
+                console.log('🎨 Стили кнопки:', {
+                    display: styles.display,
+                    visibility: styles.visibility,
+                    opacity: styles.opacity,
+                    position: styles.position,
+                    zIndex: styles.zIndex,
+                    backgroundColor: styles.backgroundColor
+                });
+                
+                // Добавляем обработчик клика для тестирования
+                button.addEventListener('click', () => {
+                    console.log('🖱️ Кнопка нажата!');
+                });
+                
+            } else {
+                updateStatus('button-status', '❌ Кнопка не найдена', 'error');
+                
+                // Проверяем контейнер
+                const container = document.getElementById('chat-widget-root');
+                if (container) {
+                    console.log('📦 Контейнер найден:', container);
+                    console.log('📄 Содержимое контейнера:', container.innerHTML.substring(0, 200) + '...');
+                } else {
+                    console.log('❌ Контейнер не найден');
+                }
+            }
+        }
+
+        // Начинаем проверку через 2 секунды
+        setTimeout(checkInitialization, 2000);
+
+        // Логируем все ошибки
+        window.addEventListener('error', (e) => {
+            console.error('❌ Ошибка:', e.error);
+        });
+
+        console.log('🔍 Начинаем финальный тест виджета...');
+    </script>
+</body>
+</html>

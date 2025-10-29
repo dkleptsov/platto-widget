@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Внешний сайт с виджетом</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f7fa;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .highlight {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .footer {
+            background: #34495e;
+            color: white;
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌐 Пример внешнего сайта</h1>
+        <p>Демонстрация встраивания чат-виджета</p>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Добро пожаловать на наш сайт!</h2>
+            <p>Это обычный веб-сайт, на который встроен чат-виджет. Виджет загружается с внешнего сервера и должен работать независимо от стилей и скриптов этого сайта.</p>
+        </div>
+
+        <div class="highlight">
+            <h3>🤖 Чат-помощник</h3>
+            <p>В правом нижнем углу вы должны увидеть кнопку чата. Это встраиваемый виджет, который:</p>
+            <ul>
+                <li>Загружается с внешнего сервера (localhost:3000)</li>
+                <li>Имеет собственные изолированные стили</li>
+                <li>Не конфликтует со стилями сайта</li>
+                <li>Работает на любом домене (при правильной настройке CORS)</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Содержимое сайта</h3>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+            
+            <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+        </div>
+
+        <div class="card">
+            <h3>Больше контента</h3>
+            <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2025 Пример сайта. Все права защищены.</p>
+        <p>Чат-виджет работает независимо от этого сайта</p>
+    </div>
+
+    <!-- 
+        ВСТРАИВАНИЕ ВИДЖЕТА
+        Эти две строки - всё, что нужно для добавления чата на любой сайт
+    -->
+    <link rel="stylesheet" href="http://localhost:3000/widget.css">
+    <script src="http://localhost:3000/widget.js" data-api-url="http://localhost:3000"></script>
+
+    <!-- Дополнительная диагностика -->
+    <script>
+        console.log('🔍 Проверка виджета...');
+        
+        setTimeout(() => {
+            if (window.initChatWidget) {
+                console.log('✅ Функция initChatWidget доступна');
+                
+                setTimeout(() => {
+                    const button = document.querySelector('[data-testid="button-chat-open"]');
+                    if (button) {
+                        console.log('✅ Кнопка чата найдена');
+                        console.log('📍 Позиция кнопки:', button.getBoundingClientRect());
+                    } else {
+                        console.log('❌ Кнопка чата не найдена');
+                    }
+                }, 1000);
+            } else {
+                console.log('❌ Функция initChatWidget недоступна');
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

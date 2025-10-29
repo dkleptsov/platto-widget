@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Демо встраивания виджета чата</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    h1 {
+      color: #333;
+    }
+    .code-block {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 15px;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+    pre {
+      margin: 0;
+    }
+    code {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+    }
+    .warning {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      padding: 15px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Демонстрация встраивания виджета чата</h1>
+  
+  <p>Эта страница демонстрирует, как встроить виджет чата на внешний сайт.</p>
+
+  <h2>Способ 1: Автоматическая инициализация</h2>
+  <p>Добавьте этот код в тег &lt;head&gt; или перед закрывающим тегом &lt;/body&gt;:</p>
+  
+  <div class="code-block">
+    <pre><code>&lt;!-- Стили виджета --&gt;
+&lt;link rel="stylesheet" href="https://ваш-домен.replit.app/widget.css"&gt;
+
+&lt;!-- Скрипт виджета с автоматической инициализацией --&gt;
+&lt;script 
+  src="https://ваш-домен.replit.app/widget.js" 
+  data-api-url="https://ваш-домен.replit.app"
+&gt;&lt;/script&gt;</code></pre>
+  </div>
+
+  <h2>Способ 2: Ручная инициализация</h2>
+  <p>Если вам нужен больший контроль:</p>
+  
+  <div class="code-block">
+    <pre><code>&lt;!-- Стили виджета --&gt;
+&lt;link rel="stylesheet" href="https://ваш-домен.replit.app/widget.css"&gt;
+
+&lt;!-- Скрипт виджета --&gt;
+&lt;script src="https://ваш-домен.replit.app/widget.js"&gt;&lt;/script&gt;
+
+&lt;!-- Инициализация --&gt;
+&lt;script&gt;
+  window.initChatWidget({
+    apiUrl: 'https://ваш-домен.replit.app',
+    containerId: 'custom-chat-container' // опционально
+  });
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <div class="warning">
+    <strong>Важно:</strong> Замените <code>ваш-домен.replit.app</code> на актуальный URL вашего приложения Replit.
+  </div>
+
+  <h2>Настройка CORS</h2>
+  <p>Чтобы виджет работал на вашем сайте, добавьте домен вашего сайта в переменную окружения <code>ALLOWED_ORIGINS</code> в Replit Secrets:</p>
+  
+  <div class="code-block">
+    <pre><code>ALLOWED_ORIGINS=https://example.com,https://another-site.com</code></pre>
+  </div>
+
+  <p>Для разрешения всех доменов (не рекомендуется для продакшена):</p>
+  
+  <div class="code-block">
+    <pre><code>ALLOWED_ORIGINS=*</code></pre>
+  </div>
+
+  <hr style="margin: 40px 0;">
+
+  <p><strong>На этой странице виджет встроен и готов к использованию!</strong></p>
+</body>
+</html>

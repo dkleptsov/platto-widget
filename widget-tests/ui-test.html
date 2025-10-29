@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Тест виджета</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .demo-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .demo-content h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .demo-content p {
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .highlight-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .widget-info {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="widget-info" id="widget-info">
+        🔄 Загружаем виджет...
+    </div>
+
+    <div class="demo-content">
+        <h1>🎯 Демонстрация UI виджета</h1>
+        
+        <p>Это демонстрационная страница для тестирования пользовательского интерфейса чат-виджета. Виджет загружается с локального сервера и должен появиться в правом нижнем углу.</p>
+
+        <div class="highlight-box">
+            <h3>🚀 Что тестируем:</h3>
+            <ul>
+                <li><strong>Загрузка виджета</strong> - CSS и JavaScript файлы</li>
+                <li><strong>Отображение кнопки</strong> - круглая кнопка в правом нижнем углу</li>
+                <li><strong>Открытие чата</strong> - клик по кнопке открывает окно чата</li>
+                <li><strong>Интерфейс чата</strong> - заголовок, поле ввода, кнопки</li>
+                <li><strong>Изоляция стилей</strong> - виджет не влияет на стили страницы</li>
+            </ul>
+        </div>
+
+        <p>Виджет использует React 18 и современные веб-технологии. Все стили изолированы, чтобы не конфликтовать с существующими стилями сайта.</p>
+
+        <div class="highlight-box">
+            <h3>💡 Инструкции:</h3>
+            <ol>
+                <li>Найдите круглую кнопку с иконкой сообщения в правом нижнем углу</li>
+                <li>Кликните на кнопку, чтобы открыть окно чата</li>
+                <li>Попробуйте ввести сообщение (отправка может не работать без OpenAI ключа)</li>
+                <li>Закройте чат, кликнув на крестик</li>
+            </ol>
+        </div>
+
+        <p>Если виджет не появился, проверьте консоль браузера на наличие ошибок. Убедитесь, что сервер запущен на порту 3000.</p>
+    </div>
+
+    <!-- Встраивание виджета -->
+    <link rel="stylesheet" href="http://localhost:3000/widget.css">
+    <script src="http://localhost:3000/widget.js" data-api-url="http://localhost:3000"></script>
+
+    <script>
+        // Отслеживаем загрузку виджета
+        let checkCount = 0;
+        const maxChecks = 10;
+        
+        function checkWidget() {
+            checkCount++;
+            const info = document.getElementById('widget-info');
+            
+            if (window.initChatWidget) {
+                // Проверяем наличие кнопки
+                setTimeout(() => {
+                    const button = document.querySelector('[data-testid="button-chat-open"]');
+                    if (button) {
+                        info.innerHTML = '✅ Виджет загружен успешно!';
+                        info.style.background = '#4caf50';
+                        
+                        // Добавляем обработчик клика для демонстрации
+                        button.addEventListener('click', () => {
+                            console.log('🎉 Кнопка чата нажата!');
+                        });
+                        
+                        setTimeout(() => {
+                            info.style.display = 'none';
+                        }, 3000);
+                    } else if (checkCount < maxChecks) {
+                        setTimeout(checkWidget, 500);
+                    } else {
+                        info.innerHTML = '⚠️ Кнопка не найдена';
+                        info.style.background = '#ff9800';
+                    }
+                }, 500);
+            } else if (checkCount < maxChecks) {
+                setTimeout(checkWidget, 500);
+            } else {
+                info.innerHTML = '❌ Виджет не загрузился';
+                info.style.background = '#f44336';
+            }
+        }
+        
+        // Начинаем проверку через 1 секунду
+        setTimeout(checkWidget, 1000);
+        
+        // Логируем события
+        console.log('🔍 Тестируем UI виджета...');
+        
+        window.addEventListener('error', (e) => {
+            console.error('❌ Ошибка загрузки:', e);
+            document.getElementById('widget-info').innerHTML = '❌ Ошибка загрузки';
+            document.getElementById('widget-info').style.background = '#f44336';
+        });
+    </script>
+</body>
+</html>

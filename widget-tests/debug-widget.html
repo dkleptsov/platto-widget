@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отладка виджета</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-panel">
+        <h2>🔍 Отладка виджета</h2>
+        <div id="status-container"></div>
+    </div>
+
+    <div class="debug-panel">
+        <h3>📋 Логи</h3>
+        <pre id="logs"></pre>
+    </div>
+
+    <div class="debug-panel">
+        <h3>🌐 Информация о странице</h3>
+        <div>URL: <code id="page-url"></code></div>
+        <div>User Agent: <code id="user-agent"></code></div>
+        <div>Состояние документа: <code id="doc-state"></code></div>
+    </div>
+
+    <script>
+        // Логирование
+        const logs = [];
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn
+        };
+
+        function addLog(type, message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logs.push(`[${timestamp}] ${type.toUpperCase()}: ${message}`);
+            updateLogsDisplay();
+            originalConsole[type] && originalConsole[type](message);
+        }
+
+        console.log = (...args) => addLog('log', args.join(' '));
+        console.error = (...args) => addLog('error', args.join(' '));
+        console.warn = (...args) => addLog('warn', args.join(' '));
+
+        function updateLogsDisplay() {
+            document.getElementById('logs').textContent = logs.join('\n');
+        }
+
+        function addStatus(message, type = 'info') {
+            const container = document.getElementById('status-container');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.textContent = message;
+            container.appendChild(div);
+        }
+
+        // Информация о странице
+        document.getElementById('page-url').textContent = window.location.href;
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('doc-state').textContent = document.readyState;
+
+        addLog('log', 'Начинаем отладку виджета');
+        addStatus('Начинаем отладку...', 'info');
+
+        // Проверяем загрузку CSS
+        const cssLink = document.createElement('link');
+        cssLink.rel = 'stylesheet';
+        cssLink.href = 'http://localhost:3000/widget.css';
+        cssLink.onload = () => {
+            addLog('log', 'CSS загружен успешно');
+            addStatus('✅ CSS загружен', 'success');
+        };
+        cssLink.onerror = () => {
+            addLog('error', 'Ошибка загрузки CSS');
+            addStatus('❌ Ошибка загрузки CSS', 'error');
+        };
+        document.head.appendChild(cssLink);
+
+        // Проверяем загрузку JS
+        const jsScript = document.createElement('script');
+        jsScript.src = 'http://localhost:3000/widget.js';
+        jsScript.setAttribute('data-api-url', 'http://localhost:3000');
+        
+        jsScript.onload = () => {
+            addLog('log', 'JavaScript загружен успешно');
+            addStatus('✅ JavaScript загружен', 'success');
+            
+            // Проверяем наличие функции инициализации
+            setTimeout(() => {
+                if (window.initChatWidget) {
+                    addLog('log', 'Функция initChatWidget найдена');
+                    addStatus('✅ Функция инициализации найдена', 'success');
+                    
+                    // Проверяем наличие кнопки виджета
+                    setTimeout(() => {
+                        const button = document.querySelector('[data-testid="button-chat-open"]');
+                        if (button) {
+                            addLog('log', 'Кнопка виджета найдена');
+                            addStatus('✅ Кнопка виджета отображается', 'success');
+                            
+                            // Получаем информацию о кнопке
+                            const rect = button.getBoundingClientRect();
+                            addLog('log', `Позиция кнопки: x=${rect.x}, y=${rect.y}, width=${rect.width}, height=${rect.height}`);
+                            
+                            // Проверяем стили
+                            const styles = window.getComputedStyle(button);
+                            addLog('log', `Стили кнопки: display=${styles.display}, visibility=${styles.visibility}, opacity=${styles.opacity}`);
+                            
+                            if (styles.display === 'none') {
+                                addStatus('⚠️ Кнопка скрыта (display: none)', 'warning');
+                            } else if (styles.visibility === 'hidden') {
+                                addStatus('⚠️ Кнопка скрыта (visibility: hidden)', 'warning');
+                            } else if (parseFloat(styles.opacity) < 0.1) {
+                                addStatus('⚠️ Кнопка прозрачная (opacity < 0.1)', 'warning');
+                            } else {
+                                addStatus('✅ Кнопка видима', 'success');
+                            }
+                        } else {
+                            addLog('error', 'Кнопка виджета не найдена');
+                            addStatus('❌ Кнопка виджета не найдена', 'error');
+                            
+                            // Ищем контейнер виджета
+                            const container = document.getElementById('chat-widget-root');
+                            if (container) {
+                                addLog('log', 'Контейнер виджета найден');
+                                addStatus('✅ Контейнер виджета создан', 'success');
+                                addLog('log', `Содержимое контейнера: ${container.innerHTML.length} символов`);
+                            } else {
+                                addLog('error', 'Контейнер виджета не найден');
+                                addStatus('❌ Контейнер виджета не создан', 'error');
+                            }
+                        }
+                    }, 2000);
+                } else {
+                    addLog('error', 'Функция initChatWidget не найдена');
+                    addStatus('❌ Функция инициализации не найдена', 'error');
+                }
+            }, 1000);
+        };
+        
+        jsScript.onerror = () => {
+            addLog('error', 'Ошибка загрузки JavaScript');
+            addStatus('❌ Ошибка загрузки JavaScript', 'error');
+        };
+        
+        document.head.appendChild(jsScript);
+
+        // Отслеживаем ошибки
+        window.addEventListener('error', (e) => {
+            addLog('error', `Глобальная ошибка: ${e.message} в ${e.filename}:${e.lineno}`);
+        });
+
+        // Проверяем доступность сервера
+        fetch('http://localhost:3000/widget.js', { method: 'HEAD' })
+            .then(response => {
+                if (response.ok) {
+                    addLog('log', 'Сервер доступен');
+                    addStatus('✅ Сервер доступен', 'success');
+                } else {
+                    addLog('error', `Сервер вернул статус: ${response.status}`);
+                    addStatus(`❌ Сервер недоступен (${response.status})`, 'error');
+                }
+            })
+            .catch(error => {
+                addLog('error', `Ошибка соединения с сервером: ${error.message}`);
+                addStatus('❌ Сервер недоступен', 'error');
+            });
+    </script>
+</body>
+</html>

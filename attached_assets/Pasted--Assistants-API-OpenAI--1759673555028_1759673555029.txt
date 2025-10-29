@@ -1,0 +1,159 @@
+# ТЗ: Простой виджет чата для сайта на Assistants API (OpenAI)
+
+> **Важно:** По требованию — используем **исключительно Assistants API**. Осознаём риск устаревания интерфейса, но это вне рамок ТЗ.
+
+## 1) Цель
+
+Добавить на сайт лёгкий виджет чата, который общается с пользователем через OpenAI **Assistants API**, поддерживает потоки (threads), загрузку файлов (по желанию), и отображает потоковые ответы.
+
+## 2) Пользовательские сценарии
+
+1. Посетитель кликает по “чат”-кнопке → открывается панель чата.
+2. Пишет вопрос → виджет отправляет сообщение на бэкенд → бэкенд проксирует в Assistants API → возвращает потоковый ответ → виджет рендерит его по мере поступления.
+3. Обновление страницы не должно “ломать” контекст — контекст хранится по `thread_id` (в cookie/localStorage + на бэкенде).
+
+## 3) Функциональные требования
+
+* **Виджет**
+
+  * Плавающая кнопка внизу справа; панель чата (заголовок, история, инпут, кнопка отправки, индикатор “печатает”).
+  * Потоковая отрисовка ответов (SSE/WebSocket от вашего бэкенда).
+  * Сохранение и восстановление истории по `thread_id`.
+* **Бэкенд**
+
+  * REST + SSE (или WebSocket) прокси к Assistants API.
+  * CRUD операций минимально:
+
+    * `POST /chat/start` → создаёт `thread_id` и (опц.) `assistant_id` из конфига.
+    * `POST /chat/message` → добавляет сообщение в тред.
+    * `POST /chat/run` → запускает run и **стримит** токены пользователю.
+  * Хранение `thread_id` ↔ user session (в памяти/Redis/DB).
+* **Ассистент**
+
+  * Создан заранее в OpenAI (через консоль/скрипт).
+* **Лимиты и ошибки**
+
+  * Обработка таймаутов, 429 (retry с экспоненциальной паузой), 5xx (fallback сообщение).
+  * Ограничение длины сообщений и размеров вложений (конфиг).
+
+## 4) Нефункциональные требования
+
+* Лёгкий фронтенд (≤ ~50 КБ gzip, без тяжёлых зависимостей).
+* Работает в современных браузерах, mobile-friendly.
+* Безопасность: API-ключ только на бэкенде; CORS по allowlist доменов; CSRF для POST; валидация файлов и типов.
+* Логи: запросы/ответы (метаданные, не персональные данные), ошибки, latency.
+* Конфиги через переменные окружения.
+
+## 5) Архитектура (минимум)
+
+**Frontend (встраиваемый виджет)**
+
+* Встраивание одной строкой `<script src=".../widget.js" defer></script>` + автодобавление плавающей кнопки.
+* Коммуникация с бэкендом:
+
+  * `fetch` для start/message/upload,
+  * `EventSource` (SSE) для стрима ответа.
+
+**Backend (Node.js/Express или Python/FastAPI — выбор команды)**
+
+* Секьюрное хранение `OPENAI_API_KEY`.
+* Обёртки над Assistants API:
+
+  * `threads.create`, `messages.create`, `runs.create` (со streaming).
+* Простое хранилище: Redis/SQLite/Postgres для сессий и привязки `thread_id`.
+
+## 6) Потоки данных (упрощённо)
+
+1. `POST /chat/start` → `{ thread_id }`
+2. `POST /chat/message` с `{ thread_id, role:'user', content }` → 200
+3. `POST /chat/run` с `{ thread_id }` → сервер инициирует `runs.create` и открывает SSE → фронтенд слушает `/chat/stream?run_id=...` → печатает токены → закрытие потока по завершении.
+
+## 7) Интерфейсы (контракты)
+
+### 7.1. `POST /chat/start`
+
+**Req:** `{ user_uid?: string }`
+**Res:** `{ thread_id: string }` (сохраняется в localStorage)
+
+### 7.2. `POST /chat/message`
+
+**Req:** `{ thread_id: string, content: string }`
+**Res:** `204`
+
+### 7.3. `POST /chat/run`
+
+**Req:** `{ thread_id: string }`
+**Res:** `{"run_id":"..."}`
+
+* Клиент сразу открывает `GET /chat/stream?run_id=...&thread_id=...` (SSE).
+* **SSE события:** `token` (часть текста), `message_done`, `error`.
+
+## 8) Минимальные примеры (псевдокод)
+
+**Backend: запуск run со стримом (Node/Express, псевдо)**
+
+```js
+app.post("/chat/run", async (req, res) => {
+  const { thread_id } = req.body;
+  const run = await openai.beta.threads.runs.create({
+    thread_id,
+    assistant_id: process.env.ASSISTANT_ID,
+    stream: true // псевдо-опция; на практике используйте SDK-стрим или поллинг событий
+  });
+  res.json({ run_id: run.id });
+});
+
+app.get("/chat/stream", async (req, res) => {
+  // Настроить заголовки SSE и ретрансляцию токенов из SDK/поллинга events к клиенту
+});
+```
+
+**Frontend: стрим ответа (SSE)**
+
+```js
+async function ask(content) {
+  await fetch("/chat/message",{method:"POST",headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ thread_id, content }) });
+  const r = await fetch("/chat/run",{method:"POST",headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ thread_id }) });
+  const { run_id } = await r.json();
+  const es = new EventSource(`/chat/stream?run_id=${run_id}&thread_id=${thread_id}`);
+  es.onmessage = (e)=> renderToken(e.data);
+  es.addEventListener("message_done", ()=> es.close());
+}
+```
+
+## 9) Конфигурация окружения
+
+* `OPENAI_API_KEY` — ключ доступа.
+* `ASSISTANT_ID` — ID заранее созданного ассистента.
+* `ALLOWED_ORIGINS` — список доменов для CORS.
+* `MAX_MESSAGE_TOKENS`.
+
+## 10) Безопасность и приватность
+
+* Ключи только на сервере, **никогда** в браузере.
+* Маскирование/удаление персональных данных в логах.
+* Rate limiting per IP/`thread_id`, защита от спама.
+
+## 11) Тестирование и приёмка
+
+* Юнит-тесты бэкенда для всех эндпоинтов.
+* Интеграционный тест: “вопрос → ответ (стрим)”.
+* UI-тест: мобильная ширина, длинные ответы, многосообщенческие диалоги.
+* Критерии приёмки:
+
+  * Ответ отображается потоково.
+  * История сохраняется при обновлении страницы.
+  * Ошибки (429/5xx) показываются дружелюбно и позволяют повторить.
+
+## 12) Развёртывание
+
+* Бэкенд: любой PaaS (Railway/Render/Fly/VM), HTTPS обязателен.
+* CDN для `widget.js`.
+* Версионирование API `/v1/`.
+* Наблюдаемость: метрики (RPS, p95 latency), логирование ошибок, алерты.
+
+---
+
+Этого достаточно, чтобы команда быстро собрать **минимальный работающий виджет** на Assistants API и безопасно встроить его на сайт. Если нужно, могу расширить разделы под выбранный стек (Node или Python) и добавить рабочие примеры кода.
